@@ -2,7 +2,7 @@ const URL = "https://dummyjson.com/products";
 
 const itemsList = document.querySelector(".container");
 
-
+let cart = []
 
 async function getData() {
     const res = await fetch(URL);
@@ -14,6 +14,8 @@ function renderUi(data) {
     const { products } = data;
     let i = 0;
     while (i < products.length) {
+        const product = products[i];
+
         const card = document.createElement("div");
         const thumbnail = document.createElement("img");
         const productName = document.createElement("p");
@@ -46,11 +48,20 @@ function renderUi(data) {
             qty.innerText = count;
             addToCart.classList.add("hidden");
             qtyRow.classList.remove("hidden");
+            const alreadyInCart = cart.some(item => item.id === product.id);
+
+            if (!alreadyInCart) {
+                product["userCartQty"] = count;
+                cart.push(product);
+            }
+            console.log(cart);
         };
 
         plus.onclick = function () {
             count++;
             qty.innerText = count;
+            product["userCartQty"] = count;
+            console.log(cart);
         };
 
         minus.onclick = function () {
@@ -58,10 +69,12 @@ function renderUi(data) {
             if (count == 0) {
                 qtyRow.classList.add("hidden");
                 addToCart.classList.remove("hidden");
-            } else {
-                qty.innerText = count;
             }
+            qty.innerText = count;
+            product["userCartQty"] = count;
+            console.log(cart);
         };
+
 
 
         qtyRow.append(minus, qty, plus);
@@ -71,8 +84,9 @@ function renderUi(data) {
     }
 }
 
-function cartRedirect(){
+function cartRedirect() {
     location.href = "/cart.html"
+    console.log(cart)
 }
 
 getData();
